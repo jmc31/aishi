@@ -8,8 +8,8 @@ Usage:
     # Directory of images
     python predict.py --input_dir path/to/images/ --classifier weights/classifier.joblib --output_json outputs/results.json
 
-    # With GPU
-    python predict.py --image skin.jpg --classifier weights/classifier.joblib --device cuda
+    # Custom confidence threshold
+    python predict.py --image skin.jpg --classifier weights/classifier.joblib --threshold 0.85
 """
 
 from __future__ import annotations
@@ -38,15 +38,13 @@ def parse_args() -> argparse.Namespace:
     group.add_argument("--image",     type=Path, help="Single image path")
     group.add_argument("--input_dir", type=Path, help="Directory of images")
 
-    p.add_argument("--classifier",   type=Path, required=True,
+    p.add_argument("--classifier",  type=Path, required=True,
                    help="Path to trained classifier .joblib bundle")
-    p.add_argument("--derm_weights", type=Path, default=None,
-                   help="Optional DermFoundation .pth checkpoint")
-    p.add_argument("--device",       type=str, default="cpu",
-                   choices=["cpu", "cuda", "mps"])
-    p.add_argument("--threshold",    type=float, default=0.80,
+    p.add_argument("--hf_repo",     type=str, default="google/derm-foundation",
+                   help="HuggingFace repo ID for DermFoundation (default: google/derm-foundation)")
+    p.add_argument("--threshold",   type=float, default=0.80,
                    help="Confidence threshold (default 0.80)")
-    p.add_argument("--output_json",  type=Path, default=None,
+    p.add_argument("--output_json", type=Path, default=None,
                    help="Save results as JSON to this path")
     return p.parse_args()
 
@@ -58,8 +56,7 @@ def main() -> None:
     logger.info("Loading pipeline ...")
     pipeline = SkinAnalysisPipeline.build(
         classifier_path=args.classifier,
-        derm_weights_path=args.derm_weights,
-        device=args.device,
+        hf_repo=args.hf_repo,
         confidence_threshold=args.threshold,
     )
 

@@ -180,10 +180,8 @@ def parse_args() -> argparse.Namespace:
                    help="Root directory with one sub-folder per class")
     p.add_argument("--output",     type=Path, default=Path("weights/classifier.joblib"),
                    help="Output path for the classifier bundle")
-    p.add_argument("--derm_weights", type=Path, default=None,
-                   help="Optional DermFoundation .pth checkpoint")
-    p.add_argument("--device",     type=str,  default="cpu",
-                   choices=["cpu", "cuda", "mps"])
+    p.add_argument("--hf_repo",    type=str,  default="google/derm-foundation",
+                   help="HuggingFace repo ID for DermFoundation (default: google/derm-foundation)")
     p.add_argument("--test_size",  type=float, default=0.20,
                    help="Fraction of data held out for evaluation (default 0.20)")
     p.add_argument("--C",          type=float, default=None,
@@ -217,11 +215,9 @@ def main() -> None:
     logger.info("Total images: %d, classes: %d", len(paths), len(set(labels)))
 
     # --- Build feature extractors ---
-    logger.info("Building feature extractors (device=%s) ...", args.device)
-    preprocessor = ImagePreprocessor(target_size=224, skip_quality_check=True)
-    derm_ext     = DermFoundationExtractor(
-        weights_path=args.derm_weights, device=args.device
-    )
+    logger.info("Building feature extractors (DermFoundation: %s) ...", args.hf_repo)
+    preprocessor = ImagePreprocessor(target_size=448, skip_quality_check=True)
+    derm_ext     = DermFoundationExtractor(hf_repo=args.hf_repo)
     hc_ext   = HandcraftedFeatureExtractor()
     combiner = FeatureCombiner(derm_ext, hc_ext)
 

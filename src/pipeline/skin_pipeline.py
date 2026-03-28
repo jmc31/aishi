@@ -4,7 +4,7 @@ SkinAnalysisPipeline — Full End-to-End Inference Pipeline
 Flow:
     Image (PIL)
       → ImagePreprocessor  (quality check, ROI, CLAHE normalization)
-      → FeatureCombiner    (DermFoundation 768-d + Handcrafted 14-d → 782-d)
+      → FeatureCombiner    (DermFoundation 6144-d + Handcrafted 14-d → 6158-d)
       → SkinClassifier     (StandardScaler → LogisticRegression → confidence filter)
       → build_recommendation
       → AnalysisOutput
@@ -186,8 +186,7 @@ class SkinAnalysisPipeline:
     def build(
         cls,
         classifier_path: str | Path,
-        derm_weights_path: Optional[str | Path] = None,
-        device: str = "cpu",
+        hf_repo: str = "google/derm-foundation",
         confidence_threshold: float = 0.80,
     ) -> "SkinAnalysisPipeline":
         """
@@ -196,16 +195,16 @@ class SkinAnalysisPipeline:
         Parameters
         ----------
         classifier_path     : path to .joblib classifier bundle
-        derm_weights_path   : optional DermFoundation checkpoint
-        device              : "cpu", "cuda", or "mps"
+        hf_repo             : HuggingFace repo ID for DermFoundation
+                              (default "google/derm-foundation")
         confidence_threshold: override the saved threshold if desired
         """
         from ..features import DermFoundationExtractor, FeatureCombiner, HandcraftedFeatureExtractor
         from ..model   import SkinClassifier
         from .preprocessor import ImagePreprocessor
 
-        preprocessor = ImagePreprocessor(target_size=224)
-        derm_ext     = DermFoundationExtractor(weights_path=derm_weights_path, device=device)
+        preprocessor = ImagePreprocessor(target_size=448)
+        derm_ext     = DermFoundationExtractor(hf_repo=hf_repo)
         hc_ext       = HandcraftedFeatureExtractor()
         combiner     = FeatureCombiner(derm_ext, hc_ext)
         classifier   = SkinClassifier.load(classifier_path)

@@ -115,7 +115,7 @@ def _extract_roi(bgr: np.ndarray, mask: np.ndarray) -> Tuple[np.ndarray, float]:
     return bgr[y1:y2, x1:x2], coverage
 
 
-def _normalize(bgr: np.ndarray, target_size: int = 224) -> np.ndarray:
+def _normalize(bgr: np.ndarray, target_size: int = 448) -> np.ndarray:
     """
     Normalize image:
       - Resize to target_size × target_size
@@ -142,12 +142,12 @@ class ImagePreprocessor:
     Parameters
     ----------
     target_size : int
-        Output image size (square). Default 224 (matches ViT input).
+        Output image size (square). Default 448 (matches DermFoundation input).
     skip_quality_check : bool
         If True, bypass the quality check (useful for batch training).
     """
 
-    def __init__(self, target_size: int = 224, skip_quality_check: bool = False):
+    def __init__(self, target_size: int = 448, skip_quality_check: bool = False):
         self.target_size = target_size
         self.skip_quality_check = skip_quality_check
 
