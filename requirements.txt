@@ -1,0 +1,15 @@
+# Core ML
+torch>=2.1.0
+torchvision>=0.16.0
+timm>=0.9.12
+scikit-learn>=1.4.0
+joblib>=1.3.0
+
+# Image processing
+Pillow>=10.0.0
+opencv-python>=4.9.0.80
+scikit-image>=0.22.0
+numpy>=1.26.0
+
+# Utilities
+tqdm>=4.66.0
